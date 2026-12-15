@@ -1,35 +1,74 @@
-# 🌦️ Clima por Ciudad
+# 🌤️ Clima Multiciudad
 
-Aplicación web desarrollada con HTML, CSS y JavaScript que permite consultar las condiciones meteorológicas actuales de cualquier ciudad utilizando las APIs gratuitas de Open-Meteo.
-
-## 📋 Descripción
-
-Clima por Ciudad es una aplicación web que permite a los usuarios buscar información meteorológica actual introduciendo el nombre de una ciudad. La aplicación obtiene las coordenadas geográficas mediante la API de Geocoding de Open-Meteo y posteriormente consulta los datos del clima actual usando la API Forecast de Open-Meteo.
-
-La información mostrada incluye:
-
-- Temperatura actual
-- Estado del clima
-- Velocidad del viento
-- Nombre de la ciudad y país
-
-Además, la aplicación incorpora validación de entradas, manejo de errores y una interfaz responsive para mejorar la experiencia del usuario.
+Aplicación web desarrollada con HTML5, CSS3 y JavaScript Vanilla que permite consultar el clima actual y el pronóstico meteorológico de los próximos 5 días para una o varias ciudades utilizando las APIs gratuitas de Open-Meteo.
 
 ---
 
-## 🚀 Características
+## 📋 Descripción
 
-- ✅ Búsqueda de ciudades por nombre.
-- ✅ Consulta del clima en tiempo real.
-- ✅ Visualización de temperatura actual.
-- ✅ Visualización de velocidad del viento.
-- ✅ Traducción de códigos meteorológicos a español.
-- ✅ Validación de campos vacíos.
-- ✅ Manejo de errores para ciudades inexistentes.
-- ✅ Gestión de errores de conexión.
-- ✅ Diseño responsive.
-- ✅ Prevención de búsquedas duplicadas.
-- ✅ Protección contra inserción de HTML no seguro.
+Clima Multiciudad es una aplicación web que permite a los usuarios consultar información meteorológica actual y pronósticos extendidos ingresando una o varias ciudades al mismo tiempo.
+
+La aplicación utiliza un flujo de consulta en dos etapas:
+
+1. Geocodificación de la ciudad mediante la API Geocoding de Open-Meteo.
+2. Consulta del clima actual y pronóstico mediante la API Forecast de Open-Meteo.
+
+Además, incorpora almacenamiento en caché, soporte para funcionamiento sin conexión y una interfaz responsive optimizada para dispositivos móviles y de escritorio.
+
+---
+
+## ✨ Características
+
+### 🌍 Consulta de ciudades
+
+- ✅ Búsqueda de una o múltiples ciudades simultáneamente.
+- ✅ Comparación meteorológica entre ciudades.
+- ✅ Soporte para nombres de ciudades con espacios y caracteres especiales.
+
+### 🌦️ Clima actual
+
+- ✅ Temperatura actual.
+- ✅ Estado del clima.
+- ✅ Humedad relativa.
+- ✅ Velocidad del viento.
+- ✅ Precipitación actual.
+
+### 📅 Pronóstico extendido
+
+- ✅ Pronóstico meteorológico para los próximos 5 días.
+- ✅ Temperatura máxima diaria.
+- ✅ Temperatura mínima diaria.
+- ✅ Precipitación estimada diaria.
+- ✅ Descripción meteorológica traducida desde códigos WMO.
+
+### ⚡ Rendimiento
+
+- ✅ Caché local utilizando LocalStorage.
+- ✅ Vigencia de caché de 1 hora.
+- ✅ Reducción de llamadas innecesarias a la API.
+- ✅ Solicitudes optimizadas para recuperar únicamente los datos requeridos.
+
+### 📡 Soporte offline
+
+- ✅ Recuperación automática de datos almacenados cuando no hay conexión.
+- ✅ Visualización de información obtenida desde caché.
+- ✅ Continuidad del servicio ante fallos de red.
+
+### 🛡️ Calidad y robustez
+
+- ✅ Validación de entrada.
+- ✅ Manejo de errores HTTP.
+- ✅ Manejo de errores de conectividad.
+- ✅ Gestión de ciudades inexistentes.
+- ✅ Prevención de errores por respuestas inesperadas.
+
+### 📱 Diseño Responsive
+
+- ✅ Compatible con dispositivos móviles.
+- ✅ Compatible con tablets.
+- ✅ Compatible con escritorio.
+- ✅ Diseño mediante CSS Grid y Flexbox.
+- ✅ Tarjetas informativas modernas.
 
 ---
 
@@ -37,7 +76,10 @@ Además, la aplicación incorpora validación de entradas, manejo de errores y u
 
 - HTML5
 - CSS3
-- JavaScript (ES6+)
+- JavaScript ES6+
+- Fetch API
+- Async / Await
+- LocalStorage
 - Open-Meteo Geocoding API
 - Open-Meteo Forecast API
 
@@ -46,7 +88,7 @@ Además, la aplicación incorpora validación de entradas, manejo de errores y u
 ## 📂 Estructura del proyecto
 
 ```text
-clima-por-ciudad/
+clima-multiciudad/
 │
 ├── index.html
 │
@@ -59,29 +101,35 @@ clima-por-ciudad/
 
 ---
 
-## ⚙️ Instalación
+## 🚀 Instalación
 
-### 1. Clonar el repositorio
+### 1. Clonar repositorio
 
 ```bash
 git clone https://github.com/FelipeOrtizGamboa/Clima.git
 ```
 
-### 2. Acceder al directorio
+### 2. Ingresar al proyecto
 
 ```bash
-cd clima-por-ciudad
+cd Clima
 ```
 
-### 3. Ejecutar el proyecto
+### 3. Ejecutar
 
-Puedes abrir directamente el archivo `index.html` en tu navegador o iniciar un servidor local:
+Puede abrir directamente:
+
+```text
+index.html
+```
+
+o utilizar un servidor local:
 
 ```bash
 python -m http.server 8000
 ```
 
-Después abre:
+y abrir:
 
 ```text
 http://localhost:8000
@@ -91,35 +139,53 @@ http://localhost:8000
 
 ## 📖 Uso
 
-1. Abre la aplicación en tu navegador.
-2. Escribe el nombre de una ciudad.
-3. Haz clic en **Buscar** o presiona **Enter**.
-4. Espera mientras se realiza la consulta.
-5. Visualiza los resultados obtenidos.
+### Búsqueda simple
 
----
-
-## 📸 Ejemplo de uso
-
-### Entrada
+Ingrese una ciudad:
 
 ```text
 Bogotá
 ```
 
-### Resultado
+### Búsqueda múltiple
+
+Ingrese varias ciudades separadas por comas:
+
+```text
+Bogotá, Medellín, Cali
+```
+
+La aplicación mostrará una tarjeta independiente por cada ciudad encontrada.
+
+---
+
+## 📸 Ejemplo de resultado
 
 ```text
 Bogotá
 Colombia
 
-18 °C
+18°C
 
 Estado: Parcialmente nublado
+Humedad: 76%
 Viento: 12 km/h
+Precipitación: 0.5 mm
 ```
 
-> Los datos mostrados son solo un ejemplo y variarán según las condiciones meteorológicas reales.
+### Pronóstico
+
+```text
+Día 1
+Máx: 22°C
+Mín: 11°C
+Precipitación: 0 mm
+
+Día 2
+Máx: 21°C
+Mín: 10°C
+Precipitación: 2 mm
+```
 
 ---
 
@@ -127,50 +193,104 @@ Viento: 12 km/h
 
 ```text
 Usuario
-   ↓
-Ingresa ciudad
-   ↓
-Validación de datos
-   ↓
+    │
+    ▼
+Ingresa una o más ciudades
+    │
+    ▼
+Validación de entrada
+    │
+    ▼
+Verificación de caché
+    │
+    ├── Caché válida
+    │       │
+    │       ▼
+    │ Mostrar resultado
+    │
+    ▼
 Geocoding API
-   ↓
+    │
+    ▼
 Obtención de coordenadas
-   ↓
+    │
+    ▼
 Forecast API
-   ↓
-Obtención del clima actual
-   ↓
-Visualización de resultados
+    │
+    ▼
+Clima actual
+    │
+    ▼
+Pronóstico de 5 días
+    │
+    ▼
+Guardar en caché
+    │
+    ▼
+Mostrar resultados
 ```
+
+---
+
+## 🧠 Sistema de Caché
+
+La aplicación almacena automáticamente los resultados consultados para reducir llamadas repetidas a las APIs.
+
+### Funcionamiento
+
+- Se guarda la respuesta asociada a la ciudad.
+- Se almacena junto con una marca temporal.
+- Los datos expiran después de 1 hora.
+- Si los datos siguen siendo válidos, se utilizan desde caché.
+- Si no existe conexión, se intenta utilizar la última información almacenada.
+
+---
+
+## 🌐 APIs utilizadas
+
+### Open-Meteo Geocoding API
+
+Obtiene las coordenadas geográficas de una ciudad.
+
+Documentación:
+
+https://open-meteo.com/en/docs/geocoding-api
+
+### Open-Meteo Forecast API
+
+Obtiene condiciones meteorológicas actuales y pronóstico extendido.
+
+Documentación:
+
+https://open-meteo.com/en/docs
 
 ---
 
 ## ⚠️ Manejo de errores
 
-La aplicación contempla diferentes escenarios de error:
+La aplicación contempla:
 
-- Campo de búsqueda vacío.
-- Ciudad inexistente o mal escrita.
-- Fallos de conexión a Internet.
-- Errores HTTP devueltos por la API.
-- Respuestas con formato inesperado.
-
-Todos los errores se muestran mediante mensajes claros para el usuario.
+- Campo vacío.
+- Ciudad inexistente.
+- Error HTTP.
+- Error de conexión.
+- Fallo en las APIs.
+- Respuestas inesperadas.
+- Recuperación desde caché cuando es posible.
 
 ---
 
 ## 🔮 Mejoras futuras
 
-- [ ] Mostrar humedad relativa.
-- [ ] Pronóstico para varios días.
-- [ ] Geolocalización automática.
-- [ ] Historial de búsquedas recientes.
-- [ ] Modo oscuro.
-- [ ] Cambio entre Celsius y Fahrenheit.
-- [ ] Soporte para múltiples idiomas.
-- [ ] Iconos meteorológicos dinámicos.
-- [ ] Gráficas de temperatura y viento.
-- [ ] Almacenamiento local de consultas.
+- 🌙 Modo oscuro.
+- 🌎 Internacionalización (i18n).
+- 📍 Geolocalización automática.
+- 📊 Gráficas meteorológicas.
+- 🗺️ Integración con mapas.
+- ⭐ Ciudades favoritas.
+- 🔔 Alertas meteorológicas.
+- ☁️ Sincronización en la nube.
+- 📈 Historial de consultas.
 
 ---
 
@@ -178,14 +298,16 @@ Todos los errores se muestran mediante mensajes claros para el usuario.
 
 **Felipe Ortiz Gamboa**
 
-Estudiante de Análisis y Desarrollo de Software y apasionado por el desarrollo web y las tecnologías de software.
+Estudiante de Análisis y Desarrollo de Software, apasionado por el desarrollo web, el desarrollo de software y la construcción de aplicaciones que mejoren la experiencia de los usuarios.
 
 ---
 
 ## 📄 Licencia
 
-Este proyecto está bajo la licencia MIT. Consulta el archivo `LICENSE` para más información.
+Este proyecto está distribuido bajo la licencia MIT.
+
+Puede utilizarse, modificarse y distribuirse libremente respetando los términos de dicha licencia.
 
 ---
 
-⭐ Si te gusta este proyecto, no olvides darle una estrella en GitHub.
+⭐ Si te gustó este proyecto, considera darle una estrella en GitHub.
