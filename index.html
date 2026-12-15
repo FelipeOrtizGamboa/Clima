@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clima por ciudad</title>
+
+  <!-- Hoja de estilos externa -->
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- "defer" ejecuta el script cuando el HTML ya fue cargado -->
+  <script src="js/app.js" defer></script>
+</head>
+
+<body>
+  <main>
+    <h1>Clima por ciudad</h1>
+
+    <!-- Formulario: permite buscar también con la tecla Enter -->
+    <form class="buscador" id="formulario">
+      <input
+        type="text"
+        id="ciudad"
+        placeholder="Ej: Bogotá"
+        aria-label="Nombre de la ciudad"
+        autocomplete="off"
+      >
+      <button type="submit" id="boton">Buscar</button>
+    </form>
+
+    <!-- Aquí se muestran el clima, el mensaje de carga o los errores -->
+    <section id="resultado" aria-live="polite">
+      <p class="mensaje">Escribe una ciudad para ver su clima actual.</p>
+    </section>
+  </main>
+
+</body>
+</html>

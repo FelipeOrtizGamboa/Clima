@@ -1,0 +1,105 @@
+/* ---------- Estilos básicos ---------- */
+:root {
+  --fondo: #e6eef2;
+  --tinta: #14232e;
+  --tinta-suave: #4a5d6b;
+  --tarjeta: #ffffff;
+  --acento: #f2b33d;
+  --error: #a3281e;
+  --error-fondo: #fbeae8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: var(--fondo);
+  color: var(--tinta);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+main {
+  width: 100%;
+  max-width: 26rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+}
+
+/* Formulario de búsqueda */
+.buscador {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.buscador input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0.9rem;
+  border: 2px solid transparent;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  background: var(--tarjeta);
+  color: var(--tinta);
+}
+
+.buscador button {
+  padding: 0.7rem 1.1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--tinta);
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.buscador button:disabled { opacity: 0.6; cursor: wait; }
+
+.buscador input:focus-visible,
+.buscador button:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+
+/* Contenedor de resultados */
+#resultado {
+  background: var(--tarjeta);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  min-height: 5rem;
+}
+
+.mensaje { margin: 0; color: var(--tinta-suave); }
+
+.mensaje.error {
+  color: var(--error);
+  background: var(--error-fondo);
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+}
+
+.ciudad { margin: 0; font-size: 1.15rem; font-weight: 600; }
+.pais   { margin: 0 0 1rem; color: var(--tinta-suave); }
+
+/* La temperatura es el elemento protagonista */
+.temperatura {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 4rem;
+  line-height: 1;
+  border-bottom: 4px solid var(--acento);
+  display: inline-block;
+  padding-bottom: 0.25rem;
+}
+
+.detalles { margin: 1rem 0 0; display: grid; gap: 0.35rem; }
+.detalles div { display: flex; justify-content: space-between; }
+.detalles dt { color: var(--tinta-suave); }
+.detalles dd { margin: 0; font-weight: 600; }
