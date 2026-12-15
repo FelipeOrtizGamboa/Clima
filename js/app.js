@@ -118,15 +118,59 @@ async function obtenerCoordenadas(ciudad) {
  * Usa las coordenadas para pedir el clima actual.
  * Devuelve { temperatura, viento, estado }.
  */
+/**
+ * Obtiene las condiciones climáticas actuales de una ubicación utilizando
+ * las coordenadas geográficas proporcionadas.
+ *
+ * Esta función consulta la API Forecast de Open-Meteo y recupera la
+ * información meteorológica actual. Además, traduce el código meteorológico
+ * (WMO Weather Code) a una descripción legible en español mediante el objeto
+ * DESCRIPCION_CLIMA.
+ *
+ * @async
+ * @function obtenerClima
+ *
+ * @param {number} latitud - Latitud de la ubicación a consultar.
+ * @param {number} longitud - Longitud de la ubicación a consultar.
+ *
+ * @returns {Promise<Object>} Promesa que resuelve con los datos meteorológicos actuales.
+ * @returns {number} returns.temperatura - Temperatura actual en grados Celsius (°C).
+ * @returns {number} returns.viento - Velocidad actual del viento en kilómetros por hora (km/h).
+ * @returns {string} returns.estado - Descripción textual del estado del clima.
+ *
+ * @throws {Error}
+ * Se lanza cuando:
+ * - La solicitud a la API falla.
+ * - La respuesta HTTP contiene un error.
+ * - La propiedad `current_weather` no existe en la respuesta.
+ * - La API devuelve una estructura inesperada.
+ *
+ * @example
+ * // Obtener el clima actual de Bogotá
+ * const clima = await obtenerClima(4.7110, -74.0721);
+ *
+ * console.log(clima);
+ * // Resultado esperado:
+ * // {
+ * //   temperatura: 18,
+ * //   viento: 12,
+ * //   estado: "Parcialmente nublado"
+ * // }
+ *
+ * @see https://open-meteo.com/
+ */
 async function obtenerClima(latitud, longitud) {
-  const url = `${URL_PRONOSTICO}?latitude=${latitud}&longitude=${longitud}&current_weather=true`;
+  const url =
+    `${URL_PRONOSTICO}?latitude=${latitud}&longitude=${longitud}&current_weather=true`;
 
   const datos = await pedirJSON(url);
 
-  // Comprobamos que la respuesta tenga la estructura esperada
   const actual = datos.current_weather;
+
   if (!actual) {
-    throw new Error("La respuesta del pronóstico no tiene los datos esperados.");
+    throw new Error(
+      "La respuesta del pronóstico no tiene los datos esperados."
+    );
   }
 
   return {
@@ -135,7 +179,6 @@ async function obtenerClima(latitud, longitud) {
     estado: DESCRIPCION_CLIMA[actual.weathercode] ?? "Estado no disponible"
   };
 }
-
 // =====================================================
 // 5. FUNCIONES DE INTERFAZ
 // =====================================================
