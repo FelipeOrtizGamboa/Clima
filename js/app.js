@@ -1,351 +1,464 @@
-// ======================================================
+// =============================================
 // CONFIGURACIÓN
-// ======================================================
+// =============================================
 
-const URL_GEOCODING =
+const GEO_URL =
   "https://geocoding-api.open-meteo.com/v1/search";
 
-const URL_PRONOSTICO =
+const WEATHER_URL =
   "https://api.open-meteo.com/v1/forecast";
 
-// 10 minutos
-const CACHE_TTL = 10 * 60 * 1000;
+const CACHE_TTL =
+  60 * 60 * 1000;
 
-// ======================================================
-// CÓDIGOS CLIMÁTICOS
-// ======================================================
+// =============================================
+// CÓDIGOS WMO
+// =============================================
 
-const DESCRIPCION_CLIMA = {
-  0: "Cielo despejado",
-  1: "Mayormente despejado",
-  2: "Parcialmente nublado",
-  3: "Nublado",
-  45: "Niebla",
-  48: "Niebla con escarcha",
-  51: "Llovizna ligera",
-  53: "Llovizna moderada",
-  55: "Llovizna intensa",
-  61: "Lluvia ligera",
-  63: "Lluvia moderada",
-  65: "Lluvia fuerte",
-  71: "Nevada ligera",
-  73: "Nevada moderada",
-  75: "Nevada fuerte",
-  80: "Chubascos ligeros",
-  81: "Chubascos moderados",
-  82: "Chubascos violentos",
-  95: "Tormenta eléctrica"
+const WEATHER_CODES = {
+  0:"Cielo despejado",
+  1:"Mayormente despejado",
+  2:"Parcialmente nublado",
+  3:"Nublado",
+  45:"Niebla",
+  48:"Niebla con escarcha",
+  51:"Llovizna ligera",
+  53:"Llovizna moderada",
+  55:"Llovizna intensa",
+  61:"Lluvia ligera",
+  63:"Lluvia moderada",
+  65:"Lluvia fuerte",
+  71:"Nevada ligera",
+  73:"Nevada moderada",
+  75:"Nevada fuerte",
+  80:"Chubascos ligeros",
+  81:"Chubascos moderados",
+  82:"Chubascos fuertes",
+  95:"Tormenta eléctrica"
 };
 
-// ======================================================
-// ELEMENTOS DEL DOM
-// ======================================================
+// =============================================
+// DOM
+// =============================================
 
-const formulario = document.getElementById("formulario");
-const inputCiudad = document.getElementById("ciudad");
-const boton = document.getElementById("boton");
-const contenedor = document.getElementById("resultado");
+const formulario =
+  document.getElementById("formulario");
 
-// ======================================================
+const inputCiudad =
+  document.getElementById("ciudad");
+
+const resultado =
+  document.getElementById("resultado");
+
+// =============================================
 // CACHE
-// ======================================================
+// =============================================
 
-function guardarCache(clave, datos) {
-
-  const objetoCache = {
-    timestamp: Date.now(),
-    datos
-  };
+function guardarCache(clave, datos){
 
   localStorage.setItem(
     clave,
-    JSON.stringify(objetoCache)
+    JSON.stringify({
+      timestamp: Date.now(),
+      datos
+    })
   );
+
 }
 
-function obtenerCache(clave) {
+function obtenerCache(clave){
 
-  const cache = localStorage.getItem(clave);
+  const cache =
+    localStorage.getItem(clave);
 
-  if (!cache) return null;
+  if(!cache) return null;
 
-  const datosGuardados = JSON.parse(cache);
+  const item =
+    JSON.parse(cache);
 
-  const expirado =
-    Date.now() - datosGuardados.timestamp > CACHE_TTL;
+  const valido =
+    Date.now() - item.timestamp < CACHE_TTL;
 
-  if (expirado) {
+  if(!valido){
     localStorage.removeItem(clave);
     return null;
   }
 
-  return datosGuardados.datos;
+  return item.datos;
 }
 
-function obtenerCacheSinValidar(clave) {
+function obtenerCacheOffline(clave){
 
-  const cache = localStorage.getItem(clave);
+  const cache =
+    localStorage.getItem(clave);
 
-  if (!cache) return null;
+  if(!cache) return null;
 
   return JSON.parse(cache).datos;
 }
 
-// ======================================================
-// VALIDACIÓN
-// ======================================================
+// =============================================
+// UTILIDADES
+// =============================================
 
-function validarCiudad(ciudad) {
+async function obtenerJSON(url){
 
-  const texto = ciudad.trim();
+  const response =
+    await fetch(url);
 
-  if (!texto) {
+  if(!response.ok){
     throw new Error(
-      "Debes escribir una ciudad."
+      `Error HTTP ${response.status}`
     );
   }
 
-  return texto;
+  return response.json();
 }
 
-// ======================================================
-// FUNCIÓN FETCH CENTRALIZADA
-// ======================================================
+function validarEntrada(texto){
 
-async function pedirJSON(url) {
+  const ciudades =
+    texto
+      .split(",")
+      .map(c => c.trim())
+      .filter(Boolean);
 
-  const respuesta = await fetch(url);
-
-  if (!respuesta.ok) {
+  if(!ciudades.length){
     throw new Error(
-      `Error HTTP: ${respuesta.status}`
+      "Ingresa al menos una ciudad."
     );
   }
 
-  return respuesta.json();
+  return ciudades;
 }
 
-// ======================================================
-// GEOCODIFICACIÓN
-// ======================================================
+function mostrarCargando(){
 
-async function obtenerCoordenadas(ciudad) {
+  resultado.innerHTML =
+    '<div class="loading">Consultando clima...</div>';
+
+}
+
+function mostrarError(mensaje){
+
+  resultado.innerHTML =
+    `<div class="error">${mensaje}</div>`;
+
+}
+
+// =============================================
+// OBTENER COORDENADAS
+// =============================================
+
+async function obtenerCoordenadas(ciudad){
 
   const url =
-    `${URL_GEOCODING}?name=${encodeURIComponent(ciudad)}&count=1&language=es&format=json`;
+  `${GEO_URL}?name=${encodeURIComponent(ciudad)}&count=1&language=es&format=json`;
 
-  const datos = await pedirJSON(url);
+  const data =
+    await obtenerJSON(url);
 
-  if (!datos.results?.length) {
+  if(!data.results?.length){
     throw new Error(
-      `No se encontró la ciudad "${ciudad}".`
+      `No se encontró "${ciudad}".`
     );
   }
 
-  const lugar = datos.results[0];
+  const lugar =
+    data.results[0];
 
   return {
-    nombre: lugar.name,
-    pais: lugar.country,
-    latitud: lugar.latitude,
-    longitud: lugar.longitude
+    ciudad:lugar.name,
+    pais:lugar.country,
+    latitud:lugar.latitude,
+    longitud:lugar.longitude
   };
 }
 
-// ======================================================
+// =============================================
 // CLIMA ACTUAL
-// CONSULTA OPTIMIZADA
-// ======================================================
+// =============================================
 
-async function obtenerClima(latitud, longitud) {
+async function obtenerClimaActual(lat, lon){
 
   const url =
-    `${URL_PRONOSTICO}?latitude=${latitud}&longitude=${longitud}&current=temperature_2m,wind_speed_10m,weather_code`;
+    `${WEATHER_URL}?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,weather_code`;
 
-  const datos = await pedirJSON(url);
-
-  if (!datos.current) {
-    throw new Error(
-      "Datos meteorológicos inválidos."
-    );
-  }
+  const data =
+    await obtenerJSON(url);
 
   return {
-    temperatura: datos.current.temperature_2m,
-    viento: datos.current.wind_speed_10m,
+    temperatura:data.current.temperature_2m,
+    humedad:data.current.relative_humidity_2m,
+    precipitacion:data.current.precipitation,
+    viento:data.current.wind_speed_10m,
     estado:
-      DESCRIPCION_CLIMA[
-        datos.current.weather_code
+      WEATHER_CODES[
+        data.current.weather_code
       ] || "No disponible"
   };
 }
 
-// ======================================================
-// INTERFAZ
-// ======================================================
+// =============================================
+// PRONÓSTICO
+// =============================================
 
-function mostrarCargando() {
+async function obtenerPronostico5Dias(lat, lon){
 
-  contenedor.innerHTML = `
-    <p class="mensaje">
-      Consultando clima...
-    </p>
-  `;
+  const url =
+    `${WEATHER_URL}?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=5`;
+
+  const data =
+    await obtenerJSON(url);
+
+  return {
+    fechas:data.daily.time,
+    tempMax:data.daily.temperature_2m_max,
+    tempMin:data.daily.temperature_2m_min,
+    precipitacion:data.daily.precipitation_sum,
+    weatherCode:data.daily.weather_code
+  };
 }
 
-function mostrarError(mensaje) {
+// =============================================
+// DATOS POR CIUDAD
+// =============================================
 
-  contenedor.innerHTML = `
-    <p class="mensaje error">
-      ${mensaje}
-    </p>
-  `;
-}
+async function obtenerDatosCiudad(ciudad){
 
-function mostrarResultados(
-  lugar,
-  clima,
-  desdeCache = false
-) {
+  const cacheKey =
+    `clima_${ciudad.toLowerCase()}`;
 
-  contenedor.innerHTML = `
-    <h2>${lugar.nombre}</h2>
-    <p>${lugar.pais}</p>
+  const cache =
+    obtenerCache(cacheKey);
 
-    <p class="temperatura">
-      ${clima.temperatura} °C
-    </p>
+  if(cache){
+    return {
+      ...cache,
+      cache:true
+    };
+  }
 
-    <div class="detalles">
-      <p>
-        <strong>Estado:</strong>
-        ${clima.estado}
-      </p>
-
-      <p>
-        <strong>Viento:</strong>
-        ${clima.viento} km/h
-      </p>
-
-      ${
-        desdeCache
-          ? `<p class="cache">
-                Mostrando datos almacenados
-             </p>`
-          : ""
-      }
-    </div>
-  `;
-}
-
-function bloquearBoton(estado) {
-  boton.disabled = estado;
-}
-
-// ======================================================
-// FLUJO PRINCIPAL
-// ======================================================
-
-async function buscarClima(evento) {
-
-  evento.preventDefault();
-
-  bloquearBoton(true);
-
-  try {
-
-    const ciudad =
-      validarCiudad(inputCiudad.value);
-
-    const cacheKey =
-      `clima_${ciudad.toLowerCase()}`;
-
-    const datosCache =
-      obtenerCache(cacheKey);
-
-    // CACHE VÁLIDA
-
-    if (datosCache) {
-
-      mostrarResultados(
-        datosCache.lugar,
-        datosCache.clima,
-        true
-      );
-
-      return;
-    }
-
-    mostrarCargando();
+  try{
 
     const lugar =
       await obtenerCoordenadas(ciudad);
 
     const clima =
-      await obtenerClima(
+      await obtenerClimaActual(
         lugar.latitud,
         lugar.longitud
       );
 
+    const pronostico =
+      await obtenerPronostico5Dias(
+        lugar.latitud,
+        lugar.longitud
+      );
+
+    const datos = {
+      lugar,
+      clima,
+      pronostico
+    };
+
     guardarCache(
       cacheKey,
-      {
-        lugar,
-        clima
-      }
+      datos
     );
 
-    mostrarResultados(
-      lugar,
-      clima
-    );
+    return datos;
 
-  } catch (error) {
+  }catch(error){
 
-    const ciudad =
-      inputCiudad.value.trim().toLowerCase();
+    const offline =
+      obtenerCacheOffline(cacheKey);
 
-    const cacheOffline =
-      obtenerCacheSinValidar(
-        `clima_${ciudad}`
-      );
+    if(offline){
 
-    if (cacheOffline) {
+      return {
+        ...offline,
+        cache:true
+      };
 
-      mostrarResultados(
-        cacheOffline.lugar,
-        cacheOffline.clima,
-        true
-      );
-
-      return;
     }
 
-    if (error instanceof TypeError) {
-
-      mostrarError(
-        "No hay conexión a internet."
-      );
-
-    } else {
-
-      mostrarError(
-        error.message
-      );
-    }
-
-    console.error(error);
-
-  } finally {
-
-    bloquearBoton(false);
-
+    throw error;
   }
 }
 
-// ======================================================
-// EVENTOS
-// ======================================================
+// =============================================
+// TARJETAS
+// =============================================
+
+function crearTarjeta(datos){
+
+  const {
+    lugar,
+    clima,
+    pronostico,
+    cache
+  } = datos;
+
+  let diasHTML = "";
+
+  for(let i=0;i<pronostico.fechas.length;i++){
+
+    diasHTML+=`
+      <div class="dia">
+
+        <strong>
+          ${pronostico.fechas[i]}
+        </strong>
+
+        <p class="estado-dia">
+          ${
+            WEATHER_CODES[
+              pronostico.weatherCode[i]
+            ] || "Sin información"
+          }
+        </p>
+
+        <p>
+          ↑ ${pronostico.tempMax[i]}°C
+        </p>
+
+        <p>
+          ↓ ${pronostico.tempMin[i]}°C
+        </p>
+
+        <p>
+          🌧️ ${pronostico.precipitacion[i]} mm
+        </p>
+
+      </div>
+    `;
+  }
+
+  return `
+    <article class="tarjeta">
+
+      <h2>${lugar.ciudad}</h2>
+
+      <p class="pais">
+        ${lugar.pais}
+      </p>
+
+      <div class="temperatura">
+        ${clima.temperatura}°C
+      </div>
+
+      <div class="metricas">
+
+        <div class="metrica">
+          💧 Humedad
+          <strong>${clima.humedad}%</strong>
+        </div>
+
+        <div class="metrica">
+          💨 Viento
+          <strong>${clima.viento} km/h</strong>
+        </div>
+
+        <div class="metrica">
+          🌧️ Precipitación
+          <strong>${clima.precipitacion} mm</strong>
+        </div>
+
+        <div class="metrica">
+          ☁️ Estado
+          <strong>${clima.estado}</strong>
+        </div>
+
+      </div>
+
+      ${
+        cache
+        ? '<p class="cache">Datos almacenados en caché</p>'
+        : ''
+      }
+
+      <div class="pronostico">
+
+        <h3>
+          Pronóstico 5 días
+        </h3>
+
+        <div class="pronostico-grid">
+          ${diasHTML}
+        </div>
+
+      </div>
+
+    </article>
+  `;
+}
+
+// =============================================
+// BUSCADOR
+// =============================================
+
+async function buscarClima(evento){
+
+  evento.preventDefault();
+
+  try{
+
+    const ciudades =
+      validarEntrada(
+        inputCiudad.value
+      );
+
+    mostrarCargando();
+
+    const resultados =
+      await Promise.allSettled(
+        ciudades.map(
+          obtenerDatosCiudad
+        )
+      );
+
+    const tarjetas =
+      resultados
+        .filter(
+          r => r.status === "fulfilled"
+        )
+        .map(
+          r => crearTarjeta(r.value)
+        )
+        .join("");
+
+    const errores =
+      resultados
+        .filter(
+          r => r.status === "rejected"
+        )
+        .map(
+          r => `<div class="error">${r.reason.message}</div>`
+        )
+        .join("");
+
+    resultado.innerHTML =
+      `
+      <div class="grid-ciudades">
+        ${tarjetas}
+      </div>
+      ${errores}
+      `;
+
+  }catch(error){
+
+    mostrarError(
+      error.message
+    );
+
+  }
+
+}
+
+// =============================================
+// EVENTO
+// =============================================
 
 formulario.addEventListener(
   "submit",

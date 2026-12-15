@@ -1,37 +1,63 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Clima por Ciudad</title>
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
 
-  <link rel="stylesheet" href="css/styles.css">
-  <script src="js/app.js" defer></script>
+  <title>Clima Multiciudad</title>
+
+  <link
+    rel="stylesheet"
+    href="css/styles.css"
+  >
+
+  <script
+    src="js/app.js"
+    defer
+  ></script>
 </head>
+
 <body>
 
-  <main>
-    <h1>Clima por Ciudad</h1>
+  <main class="container">
 
-    <form id="formulario" class="buscador">
+    <header>
+
+      <h1>🌤️ Clima Multiciudad</h1>
+
+      <p>
+        Consulta el clima actual y el pronóstico meteorológico
+        de los próximos 5 días.
+      </p>
+
+    </header>
+
+    <form id="formulario">
+
       <input
         type="text"
         id="ciudad"
-        placeholder="Ej: Bogotá"
+        placeholder="Ej: Bogotá, Medellín, Cali"
         autocomplete="off"
       >
 
-      <button type="submit" id="boton">
+      <button type="submit">
         Buscar
       </button>
+
     </form>
 
-    <section id="resultado" aria-live="polite">
-      <p class="mensaje">
-        Escribe una ciudad para consultar el clima.
-      </p>
-    </section>
+    <section
+      id="resultado"
+      aria-live="polite"
+    ></section>
+
   </main>
 
 </body>
+
 </html>
